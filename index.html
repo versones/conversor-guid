@@ -1,12 +1,15 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Converta o GUID do Active Directory em ImmutableId (Base64) do Microsoft Entra ID e faça o caminho inverso, direto no navegador. Confira o comando em PowerShell.">
+<meta name="description" content="Convert an Active Directory GUID to a Microsoft Entra ID ImmutableId (Base64) or back. Get mS-DS-ConsistencyGuid with PowerShell and verify the conversion locally.">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Conversor de GUID e ImmutableId | Victor na Nuvem</title>
+<title>GUID ↔ ImmutableId Converter for Active Directory and Entra ID | Victor na Nuvem</title>
+<link rel="alternate" hreflang="en" href="https://versones.github.io/conversor-guid/">
+<link rel="alternate" hreflang="pt-BR" href="https://versones.github.io/conversor-guid/?lang=pt-BR">
+<link rel="alternate" hreflang="x-default" href="https://versones.github.io/conversor-guid/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23175bd9'/%3E%3Cpath d='m9 12 9 8-9 8m11-1h11' fill='none' stroke='white' stroke-width='3'/%3E%3C/svg%3E">
 <style>
 :root{--bg:#f4f8fe;--panel:white;--ink:#10294c;--muted:#526780;--edge:#d8e3f1;--line:#b9cbe1;--link:#125bc4;--pale:#eaf3ff;--field:#f4f8ff;--action:#125ddb;--err:#b12735;--ok:#0a7664;--dots:#b6d3ff;--shade:0 8px 30px #1a4e9910,0 2px 5px #1a4e9905;--mono:"Cascadia Mono",Consolas,"Liberation Mono",monospace;color-scheme:light}
@@ -89,6 +92,25 @@ footer{color:var(--muted);font-size:14px;padding:29px 0 39px}
 }
 @media(max-width:570px){.links a span,.links a:first-child{display:none}.links a svg{width:23px;height:23px}.brand svg{width:37px}.hero{padding:26px 1px 23px}h1{font-size:clamp(29px,7vw,39px);max-width:100%}h1 span{display:block;margin-bottom:3px}.hero p{font-size:15px}.converter{padding:18px 15px 0}.sidehead{gap:10px}.tile{width:39px;height:40px}.sidehead h2{font-size:18px}.sidehead p{font-size:12px}.sidehead span{font-size:14px}textarea{font-size:15px;padding:12px}#state{font-size:13px}.terminal h2{font-size:14px}#copyCode{font-size:13px;padding-inline:4px}footer{flex-wrap:wrap}.resultline{gap:9px}.resultline button{flex:none}#copy{min-width:117px}.privacy{align-items:flex-start}.privacy svg{margin-top:1px}summary{font-size:15px}.actions button{font-size:13px}}
 @media(max-width:370px){.terminal .bar{padding:10px}.terminal h2{font-size:13px}.terminal h2 svg{display:none}#copyCode{font-size:12px}.brand{font-size:18px}.links{gap:10px}.actions{gap:2px}.actions button{padding-inline:2px}#copy{padding-inline:8px;font-size:13px}.tile{width:34px}.dest .sidehead{padding-right:43px}}
+.language{display:flex;padding:3px;border:1px solid var(--edge);border-radius:10px;background:var(--field)}
+.language button{min-height:30px;font-size:13px;padding:5px 9px;border-radius:7px;color:var(--muted)}
+.language button[aria-pressed=true]{background:var(--action);color:#fff}
+.attr{font:600 12px/1.4 var(--mono);display:inline-flex;gap:5px;vertical-align:middle;margin-left:9px;align-items:center;border:1px solid var(--edge);border-radius:6px;min-height:25px;padding:3px 7px;color:var(--link);background:var(--pale);letter-spacing:0}
+.attr svg{width:14px;height:14px}
+.attr:hover{text-decoration:underline}
+.sidehead h2{display:flex;flex-wrap:wrap;align-items:center;row-gap:4px}
+#lookup{scroll-margin-top:15px}
+#lookup .terminal{margin:0 0 14px}
+#lookup .bar{padding-block:8px}
+#lookup pre{font-size:14px}
+#lookup summary span{display:flex;gap:8px;align-items:center}
+#lookup summary span svg{transform:none;color:var(--link)}
+details summary:hover{color:var(--link)}
+@media(max-width:970px){.attr{font-size:11px;margin-left:6px}.art{width:27%}}
+@media(max-width:800px){.links{gap:12px}.links a span,.links a:first-child{display:none}.links a svg{width:21px;height:21px}}
+@media(max-width:570px){.hero h1 .enEnd{display:block}.hero h1 .enStart{display:inline}.links{gap:8px}.language button{font-size:12px;padding:4px 7px}.brand{font-size:18px;gap:5px}.brand svg{width:32px}.attr{font-size:11px;padding-inline:5px}.attr svg{display:none}.hero h1{font-size:clamp(26px,7.2vw,35px)}.terminal .bar{padding-inline:12px}#lookup pre{font-size:13px}#lookup .bar h2{font-size:13px}.links #theme{min-height:34px;padding:6px}}
+@media(max-width:445px){.links a[aria-label]{display:none}}
+@media(max-width:365px){.brand{font-size:16px}.brand svg{width:26px}.links{gap:5px}.language button{padding:4px 5px}.attr{margin-left:0}.sidehead h2{column-gap:6px;line-height:1.2}#lookup .bar{flex-wrap:wrap}.links #theme{padding:4px;border:0}.brand{letter-spacing:-.6px}}
 </style>
 </head>
 <body>
@@ -104,16 +126,20 @@ footer{color:var(--muted);font-size:14px;padding:29px 0 39px}
 </defs>
 </svg>
 <header><nav class="wrap">
-<a class="brand" href="https://victornanuvem.blogspot.com/"><svg aria-hidden="true" viewBox="0 0 48 40"><path d="M13 34H11A9 9 0 0 1 10 16A14 14 0 0 1 37 15A9.5 9.5 0 0 1 37 34H21"/><path d="m16 15 6 5-6 5m10 0h6"/></svg>Victor na Nuvem</a>
+<a class="brand" href="https://www.victornanuvem.com.br/"><svg aria-hidden="true" viewBox="0 0 48 40"><path d="M13 34H11A9 9 0 0 1 10 16A14 14 0 0 1 37 15A9.5 9.5 0 0 1 37 34H21"/><path d="m16 15 6 5-6 5m10 0h6"/></svg>Victor na Nuvem</a>
 <div class="links flex">
-<a href="https://victornanuvem.blogspot.com/">Blog <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
-<a aria-label="Código no GitHub" href="https://github.com/versones/conversor-guid"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M9 22v-4c-4 1-4-2-6-3m12 7v-3.5c0-1.1-.3-1.8-1-2.3 3.6-.4 6-2.1 6-6.1 0-1.4-.5-2.6-1.4-3.6.3-1 .4-2.4-.1-3.6-1.7-.1-3.1.8-4.1 1.4a14 14 0 0 0-5 0C8 3.5 7 3 5.5 3a6 6 0 0 0 0 3.5A5.4 5.4 0 0 0 4 10c0 4 2.4 5.7 6 6.2-.7.5-1 1.2-1 2.3"/></svg><span>GitHub</span></a>
-<button id="theme" aria-label="Alternar tema"><svg aria-hidden="true"><use href="#moon"/></svg></button>
+<a href="https://www.victornanuvem.com.br/">Blog <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+<a aria-label="Source on GitHub" href="https://github.com/versones/conversor-guid"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M9 22v-4c-4 1-4-2-6-3m12 7v-3.5c0-1.1-.3-1.8-1-2.3 3.6-.4 6-2.1 6-6.1 0-1.4-.5-2.6-1.4-3.6.3-1 .4-2.4-.1-3.6-1.7-.1-3.1.8-4.1 1.4a14 14 0 0 0-5 0C8 3.5 7 3 5.5 3a6 6 0 0 0 0 3.5A5.4 5.4 0 0 0 4 10c0 4 2.4 5.7 6 6.2-.7.5-1 1.2-1 2.3"/></svg><span>GitHub</span></a>
+<div class="language" role="group" aria-label="Language">
+<button id="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
+<button id="pt" lang="pt-BR" aria-label="Português do Brasil" aria-pressed="false">PT</button>
+</div>
+<button id="theme" aria-label="Switch theme"><svg aria-hidden="true"><use href="#moon"/></svg></button>
 </div></nav></header>
 <main class="wrap">
 <div class="hero">
-<div><h1><span>Conversor de</span> GUID <svg aria-label="e" role="img"><use href="#switch"/></svg> ImmutableId</h1>
-<p>Cole um GUID ou um ImmutableId. A conversão é automática.</p></div>
+<div><h1><span id="prefix" hidden>Conversor de </span><span class="enStart">GUID <svg aria-hidden="true"><use href="#switch"/></svg> ImmutableId</span><span class="enEnd" id="suffix"> Converter</span></h1>
+<p data-pt="Cole um GUID ou um ImmutableId. A conversão é automática.">Paste a GUID or ImmutableId to convert it instantly.</p></div>
 <svg class="art" viewBox="0 0 320 178" aria-hidden="true">
 <defs>
 <linearGradient id="top" x2="1" y2=".7"><stop stop-color="#bfedff"/><stop offset="1" stop-color="#549ffe"/></linearGradient>
@@ -140,42 +166,56 @@ footer{color:var(--muted);font-size:14px;padding:29px 0 39px}
 <path d="M150 26v13m-6.5-6.5h13m130-11v9m-4-4.5h8M182 136v9m-4-4.5h8" fill="none" stroke="#6faeff" stroke-width="2.6"/>
 </svg>
 </div>
-<section class="converter" aria-label="Conversor">
-<noscript>Ative o JavaScript do navegador para fazer a conversão.</noscript>
+<section class="converter" aria-label="Converter">
+<noscript>Enable JavaScript to convert values. Ative o JavaScript para converter os valores.</noscript>
 <div class="grid">
 <div>
 <div class="sidehead"><div class="tile"><svg aria-hidden="true"><use id="fromIcon" href="#server"/></svg></div>
-<div><h2><label for="source" id="from">GUID</label></h2><p id="fromDesc">Active Directory</p></div></div>
-<textarea id="source" aria-describedby="fromDesc state" rows="2" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" translate="no" placeholder="Cole o GUID do AD aqui"></textarea>
+<div><h2><label for="source" id="from">GUID</label><button class="attr" id="attribute" aria-controls="lookup" title="Get this GUID from Active Directory">mS-DS-ConsistencyGuid<svg aria-hidden="true"><use href="#down"/></svg></button></h2><p id="fromDesc">Active Directory</p></div></div>
+<textarea id="source" aria-describedby="fromDesc state" rows="2" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" translate="no" placeholder="Paste the AD GUID here"></textarea>
 <div class="actions">
-<button id="demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6 4 4M4 20l-1-3L16 4l4 4L7 21Z M5 3v5M2.5 5.5h5M18 15v6m-3-3h6"/></svg>Usar exemplo</button>
-<button id="clear" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 18 0m-12 0V3h6v3m-10 0 1 14q0 1 1 1h10q1 0 1-1l1-14m-9 4v7m4-7v7"/></svg>Limpar</button>
+<button id="demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6 4 4M4 20l-1-3L16 4l4 4L7 21Z M5 3v5M2.5 5.5h5M18 15v6m-3-3h6"/></svg><span data-pt="Usar exemplo">Try an example</span></button>
+<button id="clear" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 18 0m-12 0V3h6v3m-10 0 1 14q0 1 1 1h10q1 0 1-1l1-14m-9 4v7m4-7v7"/></svg><span data-pt="Limpar">Clear</span></button>
 </div>
 </div>
-<button id="swap" aria-label="Inverter sentido da conversão" title="Inverter sentido da conversão"><svg aria-hidden="true"><use href="#switch"/></svg></button>
+<button id="swap" aria-label="Swap conversion direction" title="Swap conversion direction"><svg aria-hidden="true"><use href="#switch"/></svg></button>
 <div class="dest">
 <div class="sidehead"><div class="tile"><svg aria-hidden="true"><use id="toIcon" href="#cloud"/></svg></div>
 <div><h2><label for="output" id="to">ImmutableId</label></h2><p id="toDesc">Microsoft Entra ID · Base64</p></div></div>
-<textarea id="output" aria-describedby="toDesc" rows="2" translate="no" readonly spellcheck="false" placeholder="O resultado aparecerá aqui"></textarea>
+<textarea id="output" aria-describedby="toDesc" rows="2" translate="no" readonly spellcheck="false" placeholder="Your result will appear here"></textarea>
 <div class="resultline"><span id="state" role="status"></span>
-<button id="copy" disabled><svg aria-hidden="true"><use href="#dupe"/></svg><span>Copiar resultado</span></button></div>
+<button id="copy" disabled><svg aria-hidden="true"><use href="#dupe"/></svg><span>Copy result</span></button></div>
 </div>
 </div>
-<p class="privacy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>A conversão acontece no seu navegador. Os valores não são enviados nem armazenados pela ferramenta.</p>
+<p class="privacy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg><span data-pt="A conversão acontece no seu navegador. A ferramenta não envia nem salva os valores.">Conversion runs in your browser. This tool never sends or stores your values.</span></p>
 </section>
-<section class="terminal" aria-label="Código em PowerShell">
-<div class="bar"><h2><svg viewBox="0 0 28 22" aria-hidden="true"><path d="M5 1h22l-4 20H1Z"/><path d="m9 6 5 5-7 5m7 0h5" stroke="#fff" stroke-width="2"/></svg><span id="codeTitle">Exemplo em PowerShell</span></h2>
-<button id="copyCode"><svg aria-hidden="true"><use href="#dupe"/></svg><span>Copiar código</span></button></div>
+<section class="terminal" aria-label="PowerShell">
+<div class="bar"><h2><svg viewBox="0 0 28 22" aria-hidden="true"><path d="M5 1h22l-4 20H1Z"/><path d="m9 6 5 5-7 5m7 0h5" stroke="#fff" stroke-width="2"/></svg><span id="codeTitle">PowerShell example</span></h2>
+<button id="copyCode"><svg aria-hidden="true"><use href="#dupe"/></svg><span>Copy code</span></button></div>
 <pre id="powershell" translate="no"></pre>
 </section>
-<section aria-label="Dúvidas">
-<details><summary>Qual GUID devo usar no Active Directory?<svg aria-hidden="true"><use href="#down"/></svg></summary>
-<p>Confira qual atributo o seu ambiente usa como <b>sourceAnchor</b>. Para usuários, geralmente é o <b>mS-DS-ConsistencyGuid</b> ou o <b>objectGUID</b>. O Object ID do Entra é outro identificador. <a href="https://learn.microsoft.com/pt-br/entra/identity/hybrid/connect/plan-connect-design-concepts" target="_blank" rel="noopener">Veja como identificar o sourceAnchor</a>.</p></details>
-<details><summary>Onde encontro o ImmutableId no Entra ID?<svg aria-hidden="true"><use href="#down"/></svg></summary>
-<p>No Microsoft Graph, consulte <b>onPremisesImmutableId</b>. Uma conta criada na nuvem pode ter esse campo vazio. O conversor aceita valores Base64 que representam um GUID de 16 bytes. Ele não consulta nem altera contas. <a href="https://victornanuvem.blogspot.com/2026/12/como-limpar-o-immutableid-de-um-usuario.html">Veja como consultar com o ADSyncTools</a>.</p></details>
+<section id="faq" aria-label="Help">
+<details id="lookup">
+<summary><span data-pt="Como consultar o GUID no Active Directory?">How do I get the GUID from Active Directory?</span><svg aria-hidden="true"><use href="#down"/></svg></summary>
+<p data-pt="No PowerShell com o módulo ActiveDirectory, troque o UPN pelo do usuário. A consulta só lê os atributos.">In PowerShell with the ActiveDirectory module, replace the sample UPN with the user's sign-in name. This is a read-only lookup.</p>
+<div class="terminal"><div class="bar"><h2>Get-ADUser</h2>
+<button id="copyLookup"><svg aria-hidden="true"><use href="#dupe"/></svg><span>Copy code</span></button></div>
+<pre id="adCode" translate="no">$upn = <span class="str">'victor@victornanuvem.local'</span>
+Get-ADUser -Filter { UserPrincipalName -eq $upn } -Properties '<span class="v">mS-DS-ConsistencyGuid</span>' |
+    Select-Object UserPrincipalName, ObjectGUID, @{
+        Name = '<span class="v">mS-DS-ConsistencyGuid</span>'
+        Expression = {
+            $bytes = $_.'<span class="v">mS-DS-ConsistencyGuid</span>'
+            if ($null -ne $bytes -and $bytes.Length -eq 16) { <span class="type">[guid]</span>::new([byte[]]$bytes) }
+        }
+    }</pre></div>
+<p><span data-pt="Copie o GUID do atributo usado como sourceAnchor. Se o mS-DS-ConsistencyGuid estiver vazio, confirme a configuração antes de usar o objectGUID. O Object ID do Entra é outro identificador.">Copy the GUID from the attribute used as your sourceAnchor. If mS-DS-ConsistencyGuid is blank, check your sync configuration before using objectGUID. The Entra Object ID is a different identifier.</span> <a href="https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/plan-connect-design-concepts" target="_blank" rel="noopener" data-pt="Como identificar o sourceAnchor">Check your sourceAnchor</a>.</p>
+</details>
+<details><summary><span data-pt="Onde encontro o ImmutableId no Entra ID?">Where do I find the ImmutableId in Entra ID?</span><svg aria-hidden="true"><use href="#down"/></svg></summary>
+<p><span data-pt="No Microsoft Graph, consulte onPremisesImmutableId. Uma conta criada na nuvem pode ter esse campo vazio. O conversor aceita valores Base64 que representam um GUID de 16 bytes.">In Microsoft Graph, look up onPremisesImmutableId. It may be empty for cloud-only users. This converter accepts Base64 values that represent a 16-byte GUID.</span> <a href="https://www.victornanuvem.com.br/2026/12/como-limpar-o-immutableid-de-um-usuario.html" data-pt="Veja como consultar com o ADSyncTools">ADSyncTools walkthrough (Portuguese)</a>.</p></details>
 </section>
 </main>
-<footer class="wrap"><a href="https://victornanuvem.blogspot.com/">Victor na Nuvem</a><a href="https://learn.microsoft.com/pt-br/dotnet/api/system.guid.tobytearray" target="_blank" rel="noopener">Guid.ToByteArray() ↗</a></footer>
+<footer class="wrap"><a href="https://www.victornanuvem.com.br/">Victor na Nuvem</a><a href="https://learn.microsoft.com/en-us/dotnet/api/system.guid.tobytearray" target="_blank" rel="noopener">Guid.ToByteArray() ↗</a></footer>
 <script>
 'use strict';
 // A mesma permutação converte nas duas direções entre a ordem textual e Guid.ToByteArray().
@@ -202,10 +242,55 @@ const input = byId('source'), output = byId('output'), state = byId('state');
 const example = 'e2490025-cc2c-4880-bc6e-d38d8cea880c';
 const samples = [example,parseGuid(example)];
 const fields = [
-  ['GUID','Active Directory','#server','Cole o GUID do AD aqui'],
-  ['ImmutableId','Microsoft Entra ID · Base64','#cloud','Cole o ImmutableId em Base64 aqui']
+  ['GUID','Active Directory','#server','Paste the AD GUID here'],
+  ['ImmutableId','Microsoft Entra ID · Base64','#cloud','Paste the Base64 ImmutableId here']
 ];
 let direction = 0;
+let portuguese = false;
+const tr = (en,pt) => portuguese ? pt : en;
+const localized = [...document.querySelectorAll('[data-pt]')].map(el => [el,el.textContent]);
+const englishTitle = document.title;
+function setLanguage(isPt) {
+  portuguese = isPt;
+  document.documentElement.lang = tr('en','pt-BR');
+  document.title = tr(englishTitle,'Conversor de GUID e ImmutableId | Victor na Nuvem');
+  for (const [el,en] of localized) el.textContent = tr(en,el.dataset.pt);
+  for (const link of document.querySelectorAll('a[href^="https://learn.microsoft.com/"]')) {
+    link.href = link.href.replace(/\/(en-us|pt-br)\//,tr('/en-us/','/pt-br/'));
+  }
+  byId('en').setAttribute('aria-pressed',String(!isPt));
+  byId('pt').setAttribute('aria-pressed',String(isPt));
+  byId('prefix').hidden = !isPt;
+  byId('suffix').hidden = isPt;
+  byId('swap').title = tr('Swap conversion direction','Inverter sentido da conversão');
+  byId('swap').setAttribute('aria-label',byId('swap').title);
+  byId('attribute').title = tr('Get this GUID from Active Directory','Consultar este GUID no Active Directory');
+  byId('faq').setAttribute('aria-label',tr('Help','Dúvidas'));
+  document.querySelector('.language').setAttribute('aria-label',tr('Language','Idioma'));
+  document.querySelector('.converter').setAttribute('aria-label',tr('Converter','Conversor'));
+  document.querySelector('.links a[aria-label]').setAttribute('aria-label',tr('Source on GitHub','Código no GitHub'));
+  output.placeholder = tr('Your result will appear here','O resultado aparecerá aqui');
+  byId('copyLookup').querySelector('span').textContent = tr('Copy code','Copiar código');
+  setDirection(direction);
+  theme(document.documentElement.classList.contains('dark'));
+  update();
+}
+function switchLanguage(pt) {
+  setLanguage(pt);
+  if (location.protocol.startsWith('http')) {
+    const url = new URL(location.href);
+    url.search = pt ? '?lang=pt-BR' : '';
+    history.replaceState(null,'',url);
+  }
+}
+byId('pt').onclick = () => switchLanguage(true);
+byId('en').onclick = () => switchLanguage(false);
+byId('attribute').onclick = () => {
+  const section = byId('lookup');
+  section.open = true;
+  section.querySelector('summary').focus({preventScroll:true});
+  section.scrollIntoView({block:'start'});
+};
 function setDirection(n) {
   direction = n;
   for (const [key,i] of [['from',n],['to',1-n]]) {
@@ -213,10 +298,12 @@ function setDirection(n) {
     byId(key+'Desc').textContent = fields[i][1];
     byId(key+'Icon').setAttribute('href',fields[i][2]);
   }
-  input.placeholder = fields[n][3];
+  const target = byId(n ? 'to' : 'from').parentElement;
+  if (byId('attribute').parentElement !== target) target.append(byId('attribute'));
+  input.placeholder = tr(fields[n][3],n ? 'Cole o ImmutableId em Base64 aqui' : 'Cole o GUID do AD aqui');
 }
 function showCode(value, demo) {
-  byId('codeTitle').textContent = demo ? 'Exemplo em PowerShell' : 'Conversão em PowerShell';
+  byId('codeTitle').textContent = demo ? tr('PowerShell example','Exemplo em PowerShell') : tr('PowerShell conversion','Conversão em PowerShell');
   const box = byId('powershell');
   box.replaceChildren();
   function token(text,kind='') {
@@ -236,8 +323,8 @@ function showCode(value, demo) {
 let revision = 0;
 function update() {
   revision++;
-  byId('copy').querySelector('span').textContent = 'Copiar resultado';
-  byId('copyCode').querySelector('span').textContent = 'Copiar código';
+  byId('copy').querySelector('span').textContent = tr('Copy result','Copiar resultado');
+  byId('copyCode').querySelector('span').textContent = tr('Copy code','Copiar código');
   const text = input.value.trim();
   const base64 = parseGuid(text);
   const guid = parseImmutable(text);
@@ -250,13 +337,13 @@ function update() {
   byId('clear').disabled = !input.value;
   byId('copy').disabled = !result;
   state.classList.toggle('error',invalid);
-  state.textContent = invalid ? (direction ? 'Use Base64 de 16 bytes (22 caracteres e ==).' : 'Confira o GUID ou cole um ImmutableId de 16 bytes.') : result ? '✓ Conversão concluída' : '';
+  state.textContent = invalid ? tr('Enter a GUID or a 16-byte Base64 value.','Informe um GUID ou um valor de 16 bytes em Base64.') : result ? tr('✓ Converted','✓ Conversão concluída') : '';
   const normalized = result ? (direction ? parseGuid(guid) : parseImmutable(base64)) : samples[direction];
   showCode(normalized,!result);
   byId('copyCode').disabled = invalid;
   if (invalid) {
     byId('codeTitle').textContent = 'PowerShell';
-    byId('powershell').textContent = '# Corrija o valor acima para gerar o comando.';
+    byId('powershell').textContent = tr('# Fix the input to generate a command.','# Corrija o valor acima para gerar o comando.');
   }
 }
 input.addEventListener('input',update);
@@ -269,7 +356,7 @@ byId('swap').onclick = () => {
 byId('demo').onclick = () => {input.value = samples[direction]; update(); input.focus(); input.select()};
 byId('clear').onclick = () => {input.value = ''; update(); input.focus()};
 function copyWith(button,target) {
-  const label = button.querySelector('span'), original = label.textContent;
+  const label = button.querySelector('span');
   let timer;
   button.onclick = async () => {
     const text = target === output ? output.value : target.textContent;
@@ -278,29 +365,30 @@ function copyWith(button,target) {
     try {
       await navigator.clipboard.writeText(text);
       if (revision !== current) return;
-      label.textContent = 'Copiado!';
+      label.textContent = tr('Copied!', 'Copiado!');
     } catch {
       if (revision !== current) return;
       if (target === output) {output.focus(); output.select()}
       else {const range=document.createRange(); range.selectNodeContents(target); const selection=window.getSelection(); selection.removeAllRanges(); selection.addRange(range)}
-      label.textContent = 'Copie a seleção';
+      label.textContent = tr('Copy selection','Copie a seleção');
     }
     clearTimeout(timer);
-    timer = setTimeout(()=>label.textContent=original,1800);
+    timer = setTimeout(()=>label.textContent=target===output ? tr('Copy result','Copiar resultado') : tr('Copy code','Copiar código'),1800);
   };
 }
+copyWith(byId('copyLookup'),byId('adCode'));
 copyWith(byId('copy'),output);
 copyWith(byId('copyCode'),byId('powershell'));
 function theme(dark) {
   document.documentElement.classList.toggle('dark',dark);
   const control=byId('theme');
-  control.setAttribute('aria-label',dark ? 'Usar tema claro' : 'Usar tema escuro');
+  control.setAttribute('aria-label',dark ? tr('Use light theme','Usar tema claro') : tr('Use dark theme','Usar tema escuro'));
   control.querySelector('use').setAttribute('href',dark?'#sun':'#moon');
 }
 theme(matchMedia('(prefers-color-scheme: dark)').matches);
 byId('theme').onclick=()=>theme(!document.documentElement.classList.contains('dark'));
 window.addEventListener('pagehide',()=>{input.value='';update()});
-update();
+setLanguage(/^pt(-br)?$/i.test(new URLSearchParams(location.search).get('lang') || ''));
 </script>
 </body>
 </html>

@@ -19,7 +19,3 @@ Save [index.html](https://github.com/versones/conversor-guid/blob/main/index.htm
 ## Em português
 
 Cole um GUID ou um ImmutableId para converter. Clique em **mS-DS-ConsistencyGuid** para consultar o exemplo de PowerShell. Se o campo estiver vazio, confira a configuração do sourceAnchor antes de usar o objectGUID. Para usar offline, salve o arquivo `index.html` e abra no navegador.
-
-## Deployment
-
-GitHub Pages publishes the root of the `main` branch. Commit changes to `index.html` and check the deployment in Actions.
